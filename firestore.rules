@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "webaera.010@gmail.com" || 
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function isValidUser(data) {
+      return data.uid is string && data.email is string;
+    }
+
+    function isValidAnalysis(data) {
+      return data.uid is string &&
+             data.cropName is string &&
+             (data.type == 'health' || data.type == 'price') &&
+             data.status is string &&
+             data.image is string &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.uid is string &&
+             data.customer is map &&
+             data.items is list &&
+             data.total is number &&
+             data.status is string &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.name is string &&
+             data.unit is string &&
+             data.price is number &&
+             data.category is string &&
+             data.image is string &&
+             (data.stock == null || data.stock is number);
+    }
+
+    function isValidTransaction(data) {
+      return (data.type == 'income' || data.type == 'expense') &&
+             data.amount is number &&
+             data.category is string &&
+             data.date is timestamp;
+    }
+
+    match /users/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isOwner(uid) && isValidUser(request.resource.data) && 
+                      (!request.resource.data.keys().hasAny(['role']) || request.resource.data.role == 'user');
+      allow update: if (isOwner(uid) && isValidUser(request.resource.data) && 
+                        (!request.resource.data.keys().hasAny(['role']) || request.resource.data.role == resource.data.role)) || isAdmin();
+      
+      match /analyses/{analysisId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidAnalysis(request.resource.data) && 
+                        request.resource.data.createdAt == request.time;
+        allow update: if isOwner(uid) && isValidAnalysis(request.resource.data);
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+
+      match /transactions/{txId} {
+        allow read: if isOwner(uid) || isAdmin();
+        allow create: if isOwner(uid) && isValidTransaction(request.resource.data) &&
+                        request.resource.data.date == request.time;
+        allow delete: if isOwner(uid) || isAdmin();
+      }
+    }
+
+    match /test/connection {
+      allow read: if isAuthenticated();
+    }
+
+    match /orders/{orderId} {
+      allow read: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow list: if isAdmin() || (isAuthenticated() && resource.data.uid == request.auth.uid);
+      allow create: if isAuthenticated() && (request.resource.data.uid == request.auth.uid) && isValidOrder(request.resource.data) &&
+                      request.resource.data.createdAt == request.time;
+      allow update: if isAdmin() || (
+        isAuthenticated() && 
+        resource.data.uid == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'returnReason', 'returnRequestedAt']) &&
+        request.resource.data.status == 'Return Requested' &&
+        resource.data.status == 'Delivered'
+      );
+      allow delete: if isAdmin();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() && isValidProduct(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

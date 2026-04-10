@@ -1,0 +1,96 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "user"] },
+        "lastLogin": { "type": "string", "format": "date-time" },
+        "searchQuery": { "type": "string" }
+      },
+      "required": ["uid", "email"]
+    },
+    "CropAnalysis": {
+      "title": "CropAnalysis",
+      "description": "Historical crop analysis data",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "cropName": { "type": "string" },
+        "type": { "type": "string", "enum": ["health", "price"] },
+        "status": { "type": "string" },
+        "price": { "type": "string" },
+        "data": { "type": "object" },
+        "image": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "cropName", "type", "status", "data", "image", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order details",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "customer": { "type": "object" },
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"] },
+        "paymentProof": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "customer", "items", "total", "status", "createdAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "Shop product details",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "unit": { "type": "string" },
+        "price": { "type": "number" },
+        "category": { "type": "string" },
+        "image": { "type": "string" },
+        "stock": { "type": "number" }
+      },
+      "required": ["name", "unit", "price", "category", "image"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "UserProfile" },
+      "description": "User profiles"
+    },
+    "/users/{uid}/analyses/{analysisId}": {
+      "schema": { "$ref": "CropAnalysis" },
+      "description": "User's crop analysis history"
+    },
+    "/users/{uid}/transactions/{txId}": {
+      "schema": {
+        "type": "object",
+        "properties": {
+          "type": { "type": "string", "enum": ["income", "expense"] },
+          "amount": { "type": "number" },
+          "category": { "type": "string" },
+          "note": { "type": "string" },
+          "date": { "type": "string", "format": "date-time" }
+        },
+        "required": ["type", "amount", "category", "date"]
+      },
+      "description": "User's financial transactions"
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "Order" },
+      "description": "All customer orders"
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "Product" },
+      "description": "Shop products inventory"
+    }
+  }
+}
