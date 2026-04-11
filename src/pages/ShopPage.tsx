@@ -313,8 +313,13 @@ export function ShopPage() {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-20 px-6 max-w-7xl mx-auto">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+    <div 
+      className="min-h-screen relative bg-cover bg-center bg-fixed"
+      style={{ backgroundImage: "url('https://picsum.photos/seed/farmshop/1920/1080?blur=4')" }}
+    >
+      <div className="absolute inset-0 bg-black/70 z-0"></div>
+      <div className="relative z-10 pt-32 pb-20 px-6 max-w-7xl mx-auto">
+        <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
         <div>
           <h2 className="text-5xl font-black text-foreground mb-4 tracking-tighter">Smart Shop</h2>
           <p className="text-foreground/60 font-medium">Premium agricultural products delivered to your farm.</p>
@@ -708,6 +713,7 @@ export function ShopPage() {
           </div>
         )}
       </AnimatePresence>
+      </div>
     </div>
   );
 }

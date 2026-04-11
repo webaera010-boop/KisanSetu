@@ -108,7 +108,12 @@ export function CompareCropsPage() {
   ] : [];
 
   return (
-    <div className="min-h-screen pt-32 pb-20 px-6 max-w-7xl mx-auto">
+    <div 
+      className="min-h-screen relative bg-cover bg-center bg-fixed"
+      style={{ backgroundImage: "url('https://picsum.photos/seed/farmcompare/1920/1080?blur=4')" }}
+    >
+      <div className="absolute inset-0 bg-black/70 z-0"></div>
+      <div className="relative z-10 pt-32 pb-20 px-6 max-w-7xl mx-auto">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -288,6 +293,7 @@ export function CompareCropsPage() {
           </div>
         )}
       </motion.div>
+      </div>
     </div>
   );
 }

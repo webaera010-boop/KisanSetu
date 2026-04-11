@@ -26,7 +26,13 @@ export function LandingPage({ onNavigate, user }: { onNavigate: (page: string) =
   };
 
   return (
-    <div className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6">
+    <div 
+      className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6 bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: "url('/Front-Page/Home-Page.jpg')" }}
+    >
+      {/* Dark overlay to ensure text remains readable over the background image */}
+      <div className="absolute inset-0 bg-black/60 z-0"></div>
+      
       <AnimatedBackground />
 
       <motion.div 

@@ -243,7 +243,7 @@ app.post('/api/orders', async (req, res) => {
         const smsText = `New Order from ${customer.name}! Total: ₹${total}. Check dashboard for details.`;
         const response: any = await vonage.sms.send({
           to: OWNER_PHONE,
-          from: "KisanSetu",
+          from: "Vonage APIs",
           text: smsText
         });
 
@@ -257,6 +257,13 @@ app.post('/api/orders', async (req, res) => {
       }
     } catch (smsError: any) {
       log("Error sending SMS:", smsError.message || smsError);
+      // Extract detailed error from Vonage SDK if available
+      if (smsError.response?.data) {
+        log("Vonage API Response:", JSON.stringify(smsError.response.data));
+      }
+      if (smsError.messages) {
+        log("Vonage Message Details:", JSON.stringify(smsError.messages));
+      }
     }
 
     res.status(200).json({ success: true, message: 'Order processed successfully', orderId });

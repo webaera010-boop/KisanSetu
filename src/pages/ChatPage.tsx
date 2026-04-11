@@ -195,7 +195,12 @@ export function ChatPage({ autoStartMic }: { autoStartMic?: boolean }) {
   };
 
   return (
-    <div className="min-h-screen pt-32 pb-20 px-6 max-w-3xl mx-auto flex flex-col h-screen">
+    <div 
+      className="min-h-screen relative bg-cover bg-center bg-fixed"
+      style={{ backgroundImage: "url('https://picsum.photos/seed/farmchat/1920/1080?blur=4')" }}
+    >
+      <div className="absolute inset-0 bg-black/70 z-0"></div>
+      <div className="relative z-10 pt-32 pb-20 px-6 max-w-3xl mx-auto flex flex-col h-screen">
       <div className="flex items-center justify-between mb-8">
         <h2 className="text-3xl font-bold text-foreground">Smart Support</h2>
         <span className="text-xs font-medium px-3 py-1 rounded-full bg-primary/10 text-primary border border-primary/20">
@@ -291,6 +296,7 @@ export function ChatPage({ autoStartMic }: { autoStartMic?: boolean }) {
           </div>
         </div>
       </Card>
+      </div>
     </div>
   );
 }

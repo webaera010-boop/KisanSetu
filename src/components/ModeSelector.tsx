@@ -9,11 +9,17 @@ interface ModeSelectorProps {
 
 export function ModeSelector({ onSelect }: ModeSelectorProps) {
   return (
-    <div className="min-h-screen pt-32 pb-20 px-6 flex flex-col items-center justify-center">
+    <div 
+      className="min-h-screen pt-32 pb-20 px-6 flex flex-col items-center justify-center relative bg-cover bg-center bg-no-repeat"
+      style={{ backgroundImage: "url('/2nd-img.jpg')" }}
+    >
+      {/* Dark overlay for readability */}
+      <div className="absolute inset-0 bg-black/60 z-0"></div>
+
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        className="text-center mb-16"
+        className="text-center mb-16 relative z-10"
       >
         <h1 className="text-5xl md:text-7xl font-bold text-foreground mb-6 tracking-tighter">
           Choose Your <span className="text-primary">Analysis Mode</span>
@@ -23,7 +29,7 @@ export function ModeSelector({ onSelect }: ModeSelectorProps) {
         </p>
       </motion.div>
 
-      <div className="grid md:grid-cols-2 gap-8 w-full max-w-4xl">
+      <div className="grid md:grid-cols-2 gap-8 w-full max-w-4xl relative z-10">
         <motion.div
           whileHover={{ scale: 1.05, y: -10 }}
           whileTap={{ scale: 0.95 }}
